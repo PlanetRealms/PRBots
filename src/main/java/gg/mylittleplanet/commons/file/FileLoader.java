@@ -75,9 +75,9 @@ public class FileLoader {
         if (in == null)
             throw new IllegalArgumentException("The embedded resource '" + resourcePath + "' cannot be found in " + dataFolder);
 
-        File outFile = new File(resourcePath);
+        File outFile = new File(dataFolder, resourcePath);
         int lastIndex = resourcePath.lastIndexOf('/');
-        File outDir = new File(resourcePath.substring(0, lastIndex >= 0 ? lastIndex : 0));
+        File outDir = new File(dataFolder, resourcePath.substring(0, Math.max(lastIndex, 0)));
 
         if (!outDir.exists())
             outDir.mkdirs();
@@ -101,9 +101,6 @@ public class FileLoader {
     }
 
     public @Nullable InputStream getResource(@NotNull String filename) {
-        if (filename == null)
-            throw new IllegalArgumentException("Filename cannot be null");
-
         try {
             URL url = classLoader.getResource(filename);
             if (url == null) return null;
