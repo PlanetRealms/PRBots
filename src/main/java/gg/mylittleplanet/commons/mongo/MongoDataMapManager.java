@@ -46,10 +46,10 @@ import static gg.mylittleplanet.commons.MLPCommons.INSTANCE;
 @RequiredArgsConstructor
 @Getter
 public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
-    private final @NotNull Logger logger = INSTANCE.getLogger();
-    private final @NotNull Datastore datastore;
-    private final @NotNull Class<V> entityClass;
-    private final @NotNull Function<K, Object> keyToId; // Used to convert map key to Morphia ID
+    protected final @NotNull Logger logger = INSTANCE.getLogger();
+    protected final @NotNull Datastore datastore;
+    protected final @NotNull Class<V> entityClass;
+    protected final @NotNull Function<K, Object> keyToId; // Used to convert map key to Morphia ID
 
     public MongoDataMapManager(@NotNull Cache<K, V> mapType, @NotNull Datastore datastore, @NotNull Class<V> entityClass, @NotNull Function<K, Object> keyToId) {
         super(mapType.asMap());
