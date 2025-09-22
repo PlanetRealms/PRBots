@@ -56,6 +56,18 @@ public abstract class SavingDataManager<V> extends DataManager<V> {
     }
 
     /**
+     * Reloads the list from the file.
+     * This method clears the list before loading it.
+     *
+     * @param createDefault Whether to create a default file from resources if the file does not exist.
+     * @see #loadAction(boolean)
+     */
+    public void reload(boolean createDefault) {
+        this.clear();
+        this.loadAction(createDefault);
+    }
+
+    /**
      * Saves the list to the file.
      * If the file does not exist, this method should create the parent directories.
      *
