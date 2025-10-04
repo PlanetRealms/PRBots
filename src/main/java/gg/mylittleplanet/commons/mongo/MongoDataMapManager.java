@@ -61,11 +61,11 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     /**
      * Tracks keys of modified/added entries for incremental persistence.
      */
-    private final Set<K> modifiedKeys = Sets.newConcurrentHashSet();
+    protected final Set<K> modifiedKeys = Sets.newConcurrentHashSet();
     /**
      * Tracks keys of deleted entries for incremental persistence.
      */
-    private final Set<K> deletedKeys = Sets.newConcurrentHashSet();
+    protected final Set<K> deletedKeys = Sets.newConcurrentHashSet();
 
     {
         this.scheduleSaving(this::saveAction);
