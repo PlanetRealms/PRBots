@@ -100,35 +100,4 @@ public class NumberUtils {
         }
         throw new IllegalArgumentException("Unsupported Number type");
     }
-
-    /**
-     * Parse a formatted long (example: 5k) as a long.
-     * @param value Formatted string
-     * @return long value
-     * @throws IllegalArgumentException if the number is invalid
-     */
-    public static long parseFormattedLong(@NotNull String value) throws IllegalArgumentException {
-        // try parsing it as a long first
-        long amount;
-        try {
-            amount = Long.parseLong(value);
-        } catch (Exception exception) {
-            try {
-                long multiplier = 1L;
-                String lowerCaseValue = value.toLowerCase();
-
-                if (lowerCaseValue.endsWith("k")) multiplier = 1000L;
-                if (lowerCaseValue.endsWith("m")) multiplier = 1000000L;
-                if (lowerCaseValue.endsWith("b")) multiplier = 1000000000L;
-                if (lowerCaseValue.endsWith("t")) multiplier = 1000000000000L;
-                if (lowerCaseValue.endsWith("q")) multiplier = 1000000000000000L;
-
-                amount = (long)Double.parseDouble(value.substring(0, value.length() - 1)) * multiplier;
-            }catch (Exception e) {
-                throw new IllegalArgumentException("Invalid number format: " + value);
-            }
-        }
-
-        return amount;
-    }
 }
