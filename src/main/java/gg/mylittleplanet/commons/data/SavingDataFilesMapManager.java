@@ -12,10 +12,13 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 /**
  * A data map manager with saving capabilities.
@@ -172,22 +175,26 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         }
 
         // only json files
-        final File[] files = folder.listFiles((dir, name) -> name.endsWith(".json"));
-        if (files == null) return true;
+        try (Stream<Path> stream = Files.walk(folder.toPath())) {
+            stream.filter(path -> path.getFileName().toString().endsWith(".json"))
+                    .map(Path::toFile)
+                    .filter(file -> !file.isDirectory()) // secondary check to make sure it's not a directory
+                    .forEach(file -> {
+                        try {
+                            final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
+                            try (FileReader reader = new FileReader(file)) {
+                                final Type type = this.getTypeFromFileName(file.getName());
+                                final V value = this.getGson().fromJson(reader, type);
 
-        for (File file : files) {
-            try {
-                final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
-                try (FileReader reader = new FileReader(file)) {
-                    final Type type = this.getTypeFromFileName(file.getName());
-                    final V value = this.getGson().fromJson(reader, type);
-
-                    if (value == null) continue;
-                    this.add(name, value);
-                }
-            } catch (Exception e) {
-                this.logger.log(Level.SEVERE, "Failed to load " + file.getPath(), e);
-            }
+                                if (value == null) return;
+                                this.add(name, value);
+                            }
+                        } catch (Exception e) {
+                            this.logger.log(Level.SEVERE, "Failed to load " + file.getPath(), e);
+                        }
+                    });
+        } catch (IOException e) {
+            this.logger.log(Level.SEVERE, "Failed to load file paths", e);
         }
 
         return true;
