@@ -15,6 +15,7 @@ import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -37,6 +38,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     private final @NotNull File file;
     private final @NotNull Collection<@NotNull String> defaultFiles;
     private final boolean forceDefaults;
+    private final @NotNull Map<@NotNull K, @NotNull File> nameToFileMap = new HashMap<>();
 
     {
         this.scheduleSaving(this::queueSave);
@@ -116,7 +118,11 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
             final K key = entry.getKey();
             final V value = entry.getValue();
-            final File file = new File(folder, this.getKeyToFileName(key) + ".json");
+            final File file = this.nameToFileMap.getOrDefault(
+                    key,
+                    new File(folder, this.getKeyToFileName(key) + ".json")
+            );
+
             try (FileWriter writer = new FileWriter(file)) {
                 this.getGson().toJson(this.getSaveObject(value), writer);
             } catch (IOException e) {
@@ -144,7 +150,11 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
 
         for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
             final V value = entry.getValue();
-            final File file = new File(folder, this.getKeyToFileName(key) + ".json");
+            final File file = this.nameToFileMap.getOrDefault(
+                    key,
+                    new File(folder, this.getKeyToFileName(key) + ".json")
+            );
+
             try (FileWriter writer = new FileWriter(file)) {
                 this.getGson().toJson(this.getSaveObject(value), writer);
             } catch (IOException e) {
@@ -187,7 +197,9 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
                                 final V value = this.getGson().fromJson(reader, type);
 
                                 if (value == null) return;
+
                                 this.add(name, value);
+                                this.nameToFileMap.put(name, file);
                             }
                         } catch (Exception e) {
                             this.logger.log(Level.SEVERE, "Failed to load " + file.getPath(), e);
