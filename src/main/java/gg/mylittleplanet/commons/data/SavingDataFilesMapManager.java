@@ -192,6 +192,11 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
                     .forEach(file -> {
                         try {
                             final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
+                            if (this.has(name)) {
+                                this.logger.log(Level.WARNING, "Duplicate file name found. The following path will not get loaded: " + file.getPath());
+                                return;
+                            }
+
                             try (FileReader reader = new FileReader(file)) {
                                 final Type type = this.getTypeFromFileName(file.getName());
                                 final V value = this.getGson().fromJson(reader, type);
