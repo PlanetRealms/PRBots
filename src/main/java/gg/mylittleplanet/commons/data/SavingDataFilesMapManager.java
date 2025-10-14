@@ -193,7 +193,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
                         try {
                             final K name = this.getFileNameToKey(file.getName().replace(".json", ""));
                             if (this.has(name)) {
-                                this.logger.log(Level.WARNING, "Duplicate file name found. The following path will not get loaded: " + file.getPath());
+                                this.logger.log(Level.SEVERE, "Duplicate file name found. The following path will not get loaded: " + file.getPath());
                                 return;
                             }
 
