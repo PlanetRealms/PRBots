@@ -3,9 +3,11 @@ package gg.mylittleplanet.commons.modifier;
 import gg.mylittleplanet.commons.utils.NumberUtils;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
+@ToString
 @RequiredArgsConstructor
 public class ModifiableAmount<T extends Number> {
     private final @NotNull Class<T> clazz;
