@@ -24,17 +24,17 @@ public class ModifiableAmount<T extends Number> {
 
     public void addAdditionalAmount(final @NotNull Number amount) {
         this.additionalAmount = NumberUtils.getGeneric(
-                Math.max(0, amount.doubleValue() + this.additionalAmount.doubleValue()),
+                amount.doubleValue() + this.additionalAmount.doubleValue(),
                 clazz
         );
     }
 
     public void addMultiplier(final @NotNull Number multiplier) {
-        this.multiplier = Math.max(0, multiplier.doubleValue() + this.multiplier);
+        this.multiplier = Math.max(1, multiplier.doubleValue() + this.multiplier);
     }
 
     public void removeMultiplier(final @NotNull Number multiplier) {
-        this.multiplier = Math.max(0, this.multiplier - multiplier.doubleValue());
+        this.multiplier = Math.max(1, this.multiplier - multiplier.doubleValue());
     }
 
     public @NotNull Number getFinalAmount() {
