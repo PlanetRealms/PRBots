@@ -9,10 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -77,6 +74,32 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
             modifiedValues.remove(data);
         }
         return changed;
+    }
+
+    /**
+     * Marks all values for deletion.
+     */
+    @Override
+    public void clear() {
+        this.removedValues.addAll(this.getSet());
+        super.clear();
+    }
+
+    /**
+     * Adds all the values of the collection into the manager and marks them for saving.
+     * @param data Collection of data to add
+     * @return Duplicate values
+     */
+    @Override
+    public @NotNull Collection<T> addAll(@NotNull Collection<T> data) {
+        final Set<T> modified = new HashSet<>(data);
+        final Collection<T> duplicates = super.addAll(data);
+
+        modified.removeAll(duplicates);
+
+        this.modifiedValues.addAll(modified);
+
+        return duplicates;
     }
 
     /**
