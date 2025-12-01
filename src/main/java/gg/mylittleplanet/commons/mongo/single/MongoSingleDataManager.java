@@ -76,7 +76,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
      */
     public boolean loadAction() {
         final T data = this.datastore.find(this.entityClass).first();
-        if (data == null) return true; // data not found
+        if (data == null) return false; // data not found
 
         this.data = data;
         return true;
