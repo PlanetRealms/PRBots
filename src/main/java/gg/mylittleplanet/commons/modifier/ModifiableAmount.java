@@ -97,6 +97,15 @@ public class ModifiableAmount<T extends Number> {
     }
 
     /**
+     * Gets all modifiers from sources matching a predicate
+     */
+    public @NotNull List<@NotNull Modifier<Double>> getModifiersFromSource(final @NotNull Predicate<@NotNull Object> sourcePredicate) {
+        return modifiers.stream()
+                .filter(modifier -> sourcePredicate.test(modifier.source()))
+                .toList();
+    }
+
+    /**
      * Gets all modifiers of a specific type
      */
     public @NotNull List<@NotNull Modifier<Double>> getModifiersOfType(final @NotNull ModifierType type) {
@@ -274,7 +283,7 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull Modifier<Double> addFlatAmount(final @Nullable Object source, final @NotNull Number amount) {
         final var modifier = new SimpleModifier<>(
-                source != null ? source.toString() : null,
+                source,
                 amount.doubleValue(),
                 ModifierType.FLAT
         );
@@ -287,7 +296,7 @@ public class ModifiableAmount<T extends Number> {
      */
     public @NotNull Modifier<Double> addMultiplier(final @Nullable Object source, final @NotNull Number multiplier) {
         final var modifier = new SimpleModifier<>(
-                source != null ? source.toString() : null,
+                source,
                 multiplier.doubleValue(),
                 ModifierType.MULTIPLICATIVE
         );
