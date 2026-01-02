@@ -19,17 +19,6 @@ import java.util.List;
 public class JSONUtils {
 
     /**
-     * Checks if a JsonObject has a key and it's not null.
-     *
-     * @param jsonObject The JsonObject to check
-     * @param key        The key to check
-     * @return True if the key exists and is not null, false otherwise
-     */
-    public static boolean hasAndNotNull(@NotNull JsonObject jsonObject, @NotNull String key) {
-        return jsonObject.has(key) && !jsonObject.get(key).isJsonNull();
-    }
-
-    /**
      * All data will be preserved (colors, events, ...)
      *
      * @param json Json to convert
@@ -98,6 +87,22 @@ public class JSONUtils {
         JsonElement element = jsonObject.get(key);
         if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber())
             return element.getAsInt();
+        return defaultValue;
+    }
+
+    /**
+     * Safely gets a boolean from a JsonObject.
+     *
+     * @param jsonObject   The JsonObject to get the boolean from
+     * @param key          The key of the boolean in the JsonObject
+     * @param defaultValue The default value to return if the key doesn't exist or isn't a boolean
+     * @return The boolean value, or the default value if not found
+     */
+    @Contract("_, _, !null -> !null")
+    public static @Nullable Boolean getBooleanOrDefault(@NotNull JsonObject jsonObject, @NotNull String key, @Nullable Boolean defaultValue) {
+        JsonElement element = jsonObject.get(key);
+        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean())
+            return element.getAsBoolean();
         return defaultValue;
     }
 
