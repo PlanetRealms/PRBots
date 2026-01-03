@@ -31,6 +31,10 @@ public final class DebugLogger {
         return level.isEnabled(effectiveLevel);
     }
 
+    public void resetSourceLevels() {
+        sourceLevels.clear();
+    }
+
     private void log(@NotNull DebugLevel level, @NotNull DebugSource source, @NotNull String msg, @Nullable Throwable t) {
         if (!this.isSourceEnabled(source, level)) return;
 
