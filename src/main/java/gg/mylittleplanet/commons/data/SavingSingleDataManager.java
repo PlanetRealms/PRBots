@@ -17,8 +17,10 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * This data manager with saving capabilities can hold a single object.
- * Used in configs for item leveling in MLPSkyblock.
+ * A single data manager with saving capabilities.
+ * This class provides methods to save and load a single object to a file.
+ *
+ * @param <T> Type of the object.
  */
 @RequiredArgsConstructor
 @Getter
