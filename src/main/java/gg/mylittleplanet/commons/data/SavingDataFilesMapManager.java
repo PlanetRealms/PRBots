@@ -47,7 +47,7 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
     /**
      * Constructs a new SavingDataFilesMapManager.
      *
-     * @param fileLoader      The file loader to use for loading files.
+     * @param fileLoader        The file loader to use for loading files.
      * @param mapType           The type of the map to manage.
      * @param dataSavingManager The data saving manager to use for scheduling saves.
      * @param gson              The Gson instance to use for serialization.
@@ -148,19 +148,17 @@ public abstract class SavingDataFilesMapManager<K, V> extends DataMapManager<K, 
         if (!folder.exists())
             folder.mkdirs();
 
-        for (Map.Entry<K, V> entry : this.getMap().entrySet()) {
-            final V value = entry.getValue();
-            final File file = this.nameToFileMap.getOrDefault(
-                    key,
-                    new File(folder, this.getKeyToFileName(key) + ".json")
-            );
+        final File file = this.nameToFileMap.getOrDefault(
+                key,
+                new File(folder, this.getKeyToFileName(key) + ".json")
+        );
 
-            try (FileWriter writer = new FileWriter(file)) {
-                this.getGson().toJson(this.getSaveObject(value), writer);
-            } catch (IOException e) {
-                this.logger.log(Level.SEVERE, "Failed to save " + file.getPath(), e);
-                return false;
-            }
+        try (FileWriter writer = new FileWriter(file)) {
+            final V value = this.getMap().get(key);
+            this.getGson().toJson(this.getSaveObject(value), writer);
+        } catch (IOException e) {
+            this.logger.log(Level.SEVERE, "Failed to save " + file.getPath(), e);
+            return false;
         }
 
         return true;
