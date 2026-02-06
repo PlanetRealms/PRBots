@@ -175,7 +175,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     @Unmodifiable
     public @NotNull List<V> getValues(@NotNull K key) {
         final List<V> values = this.get(key);
-        return values != null ? Collections.unmodifiableList(values) : Collections.emptyList();
+        return values != null ? List.copyOf(values) : List.of();
     }
 
     /**

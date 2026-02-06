@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -269,6 +270,7 @@ public class ModifiableAmount<T extends Number> {
     /**
      * Gets an unmodifiable view of all modifiers
      */
+    @Unmodifiable
     public @NotNull List<@NotNull Modifier<Double>> getModifiers() {
         return Collections.unmodifiableList(modifiers);
     }
