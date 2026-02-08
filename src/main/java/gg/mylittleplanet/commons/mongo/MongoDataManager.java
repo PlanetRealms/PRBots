@@ -26,19 +26,19 @@ import java.util.logging.Logger;
 @RequiredArgsConstructor
 @Getter
 public abstract class MongoDataManager<T> extends DataManager<T> {
-    private final @NotNull Logger logger = MLPCommons.INSTANCE.getLogger();
-    private final @NotNull Datastore datastore;
-    private final @NotNull Class<T> entityClass;
+    protected  final @NotNull Logger logger = MLPCommons.INSTANCE.getLogger();
+    protected  final @NotNull Datastore datastore;
+    protected  final @NotNull Class<T> entityClass;
 
     /**
      * Tracks entities that have been modified and need to be saved
      */
-    private final Set<T> modifiedValues = new HashSet<>();
+    protected  final Set<T> modifiedValues = new HashSet<>();
 
     /**
      * Tracks entities that have been removed and need to be deleted from the database
      */
-    private final Set<T> removedValues = new HashSet<>();
+    protected final Set<T> removedValues = new HashSet<>();
 
     {
         this.scheduleSaving(this::saveAction);
