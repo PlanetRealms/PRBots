@@ -7,10 +7,8 @@ import gg.mylittleplanet.commons.data.DataManager;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
-import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -76,6 +74,18 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
         return changed;
     }
 
+
+    /**
+     * Removes an entity from the manager without marking it for deletion.
+     * Useful for cases where we just want to uncache an entity without deleting it from the database.
+     *
+     * @param data The entity to remove from cache
+     * @return true if the entity was removed, false if it wasn't present
+     */
+    public boolean removeFromCache(@NotNull T data) {
+        return super.remove(data);
+    }
+
     /**
      * Marks all values for deletion.
      */
@@ -119,14 +129,12 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
     public boolean saveAction() {
         try {
             // Save all current entities
-            for (T value : this.getSet()) {
+            for (T value : this.getSet())
                 datastore.save(value);
-            }
 
             // Clean up removed entities
-            for (T value : removedValues) {
+            for (T value : removedValues)
                 datastore.delete(value);
-            }
 
             // Clear tracking sets after successful save
             modifiedValues.clear();
@@ -158,27 +166,6 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
             logger.log(Level.SEVERE,
                     "Failed to load data from MongoDB for " + entityClass.getSimpleName(), e);
             return false;
-        }
-    }
-
-    /**
-     * Loads entities matching the given predicate from MongoDB.
-     * Does not affect the current set of managed entities.
-     *
-     * @param filterPredicate The predicate to filter entities
-     * @return List of loaded and filtered entities
-     */
-    @Unmodifiable
-    public @NotNull List<T> loadFiltered(@NotNull Predicate<T> filterPredicate) {
-        try {
-            return datastore.find(entityClass)
-                    .stream()
-                    .filter(filterPredicate)
-                    .toList();
-        } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Failed to filter-load data from MongoDB for " + entityClass.getSimpleName(), e);
-            return Collections.emptyList();
         }
     }
 }
