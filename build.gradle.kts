@@ -15,8 +15,9 @@ java {
 }
 
 dependencies {
-    api("dev.morphia.morphia:morphia-core:2.5.0")
+    api("dev.morphia.morphia:morphia-core:2.5.2")
     implementation("org.jetbrains:annotations:26.0.2")
+    implementation("org.reflections:reflections:0.10.2")
     compileOnly("com.google.guava:guava:33.3.1-jre")
     compileOnly("com.google.code.gson:gson:2.10.1")
     compileOnly("net.kyori:adventure-text-minimessage:4.24.0")
@@ -44,6 +45,7 @@ publishing {
 tasks {
     shadowJar {
         relocate("dev.morphia", "gg.mylittleplanet.morphia")
+        relocate("org.reflections", "gg.mylittleplanet.reflections")
     }
 
     build {

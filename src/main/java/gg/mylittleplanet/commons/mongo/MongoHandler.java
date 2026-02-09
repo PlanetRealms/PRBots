@@ -98,6 +98,7 @@ public class MongoHandler {
                 .database(databaseName)
                 .applyIndexes(true);
 
+
         return Morphia.createDatastore(mongoClient, config);
     }
 }
