@@ -30,9 +30,7 @@ public class MongoHandler {
     public static @NotNull CodecRegistry getCodecRegistry(
             @Nullable Function<@NotNull CodecRegistry, @NotNull CodecRegistry> customRegistryFunction
     ) {
-        final CodecRegistry registry = CodecRegistries.fromProviders(
-                MongoClientSettings.getDefaultCodecRegistry()
-        );
+        final CodecRegistry registry = MongoClientSettings.getDefaultCodecRegistry();
 
         // needs to be after custom registries, otherwise it will try first the pojo codec instead of the custom one
         final CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
@@ -42,18 +40,19 @@ public class MongoHandler {
                         .build()
         );
 
-        final CodecRegistry finalRegistry = CodecRegistries.fromRegistries(
-                registry, pojoCodecRegistry
-        );
-
         if (customRegistryFunction != null) {
+            final CodecRegistry customRegistry = customRegistryFunction.apply(registry);
             return CodecRegistries.fromRegistries(
-                    customRegistryFunction.apply(finalRegistry),
-                    finalRegistry
+                    customRegistry,
+                    registry,
+                    pojoCodecRegistry
+            );
+        } else {
+            return CodecRegistries.fromRegistries(
+                    registry,
+                    pojoCodecRegistry
             );
         }
-
-        return finalRegistry;
     }
 
     public static @NotNull Datastore initMongoDBAndMorphia(
@@ -81,28 +80,24 @@ public class MongoHandler {
             connectionString = new ConnectionString(connectionStr);
         }
 
+        final MongoClientSettings clientSettings = MongoClientSettings.builder()
+                .applyConnectionString(connectionString)
+                .uuidRepresentation(UuidRepresentation.STANDARD)
+                .codecRegistry(customCodecRegistry)
+                .build();
+
+        final MongoClient mongoClient = MongoClients.create(clientSettings);
+
         final MorphiaConfig config = ManualMorphiaConfig.configure()
-                .applyIndexes(true)
                 .packages(packages)
                 .autoImportModels(true)
                 .uuidRepresentation(UuidRepresentation.STANDARD)
-                .codecProvider(customCodecRegistry)
                 .discriminatorKey("") // Removes discriminator keys
                 .storeEmpties(true)
                 .storeNulls(true)
-                .database(databaseName);
-
-
-        // Create MongoDB client
-        final MongoClient mongoClient = MongoClients.create(
-                MongoClientSettings.builder()
-                        .applyConnectionString(connectionString)
-                        .uuidRepresentation(UuidRepresentation.STANDARD)
-                        .codecRegistry(customCodecRegistry)
-                        .build()
-        );
+                .database(databaseName)
+                .applyIndexes(true);
 
         return Morphia.createDatastore(mongoClient, config);
-
     }
 }
