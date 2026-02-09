@@ -7,7 +7,8 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import dev.morphia.Datastore;
 import dev.morphia.Morphia;
-import dev.morphia.mapping.MapperOptions;
+import dev.morphia.config.ManualMorphiaConfig;
+import dev.morphia.config.MorphiaConfig;
 import lombok.experimental.UtilityClass;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -16,6 +17,8 @@ import org.bson.codecs.pojo.Conventions;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Utility class for handling MongoDB connections and Morphia datastore initialization.
@@ -53,7 +56,6 @@ public class MongoHandler {
         return finalRegistry;
     }
 
-    @SuppressWarnings("removal")
     public static @NotNull Datastore initMongoDBAndMorphia(
             @Nullable String uri,
             @NotNull String host,
@@ -62,6 +64,7 @@ public class MongoHandler {
             @NotNull String password,
             @NotNull String authDb,
             @NotNull String databaseName,
+            @NotNull List<String> packages,
             @NotNull CodecRegistry customCodecRegistry
     ) {
         ConnectionString connectionString;
@@ -78,30 +81,28 @@ public class MongoHandler {
             connectionString = new ConnectionString(connectionStr);
         }
 
-        // Create MongoDB client
-        final MongoClient mongoClient = MongoClients.create(MongoClientSettings.builder()
-                .applyConnectionString(connectionString)
+        final MorphiaConfig config = ManualMorphiaConfig.configure()
+                .applyIndexes(true)
+                .packages(packages)
+                .autoImportModels(true)
                 .uuidRepresentation(UuidRepresentation.STANDARD)
-                .codecRegistry(customCodecRegistry)
-                .build());
-
-//        // Create Morphia datastore without attempting to use a custom MapCodec
-//        final MorphiaConfig morphiaConfig = MorphiaConfig.load()
-//                .database(databaseName)
-//                .applyIndexes(true)
-//                .storeEmpties(true)
-//                .storeNulls(true)
-//                .packages(List.of(this.getClass().getPackageName()))
-//                .codecProvider(MorphiaHandler.getCodecRegistry())
-//                .discriminatorKey(""); // Removes discriminator keys
-
-        //noinspection removal
-        final MapperOptions mapperOptions = MapperOptions.builder()
-                .discriminatorKey("") //Removes discriminator keys
+                .codecProvider(customCodecRegistry)
+                .discriminatorKey("") // Removes discriminator keys
                 .storeEmpties(true)
                 .storeNulls(true)
-                .build();
+                .database(databaseName);
 
-        return Morphia.createDatastore(mongoClient, databaseName, mapperOptions);
+
+        // Create MongoDB client
+        final MongoClient mongoClient = MongoClients.create(
+                MongoClientSettings.builder()
+                        .applyConnectionString(connectionString)
+                        .uuidRepresentation(UuidRepresentation.STANDARD)
+                        .codecRegistry(customCodecRegistry)
+                        .build()
+        );
+
+        return Morphia.createDatastore(mongoClient, config);
+
     }
 }
