@@ -64,6 +64,7 @@ public class MongoHandler {
             @NotNull String authDb,
             @NotNull String databaseName,
             @NotNull List<String> packages,
+            @NotNull ClassLoader classLoader,
             @NotNull CodecRegistry customCodecRegistry
     ) {
         ConnectionString connectionString;
@@ -90,14 +91,13 @@ public class MongoHandler {
 
         final MorphiaConfig config = ManualMorphiaConfig.configure()
                 .packages(packages)
-                .autoImportModels(true)
                 .uuidRepresentation(UuidRepresentation.STANDARD)
                 .discriminatorKey("") // Removes discriminator keys
                 .storeEmpties(true)
                 .storeNulls(true)
                 .database(databaseName)
-                .applyIndexes(true);
-
+                .applyIndexes(true)
+                .classLoader(classLoader);
 
         return Morphia.createDatastore(mongoClient, config);
     }

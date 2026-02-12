@@ -8,6 +8,7 @@ plugins {
 repositories {
     mavenLocal()
     mavenCentral()
+    maven("https://jitpack.io")
 }
 
 java {
@@ -15,7 +16,11 @@ java {
 }
 
 dependencies {
-    api("dev.morphia.morphia:morphia-core:2.5.2")
+    // Fork fixing class loader issues with morphia. Because they used Thread.currentThread().getContextClassLoader() to load classes,
+    // it caused issues in environments with multiple class loaders (like plugin environments).
+    // This fork makes it possible to input a custom class loader, which is used in MLP to load morphia classes.
+    api("com.github.ThomasWega.morphia:morphia-core:2.5_classloader-SNAPSHOT")
+    //api("dev.morphia.morphia:morphia-core:2.5.2")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("org.reflections:reflections:0.10.2")
     compileOnly("com.google.guava:guava:33.3.1-jre")
