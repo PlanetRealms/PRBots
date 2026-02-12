@@ -1,5 +1,6 @@
 package gg.mylittleplanet.commons.mongo;
 
+import com.google.common.collect.Sets;
 import dev.morphia.Datastore;
 import dev.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.commons.MLPCommons;
@@ -21,8 +22,8 @@ import java.util.logging.Logger;
  *
  * @param <T> The type of entity being managed, must be annotated with Morphia's {@code @Entity}
  */
-@RequiredArgsConstructor
 @Getter
+@RequiredArgsConstructor
 public abstract class MongoDataManager<T> extends DataManager<T> {
     protected  final @NotNull Logger logger = MLPCommons.INSTANCE.getLogger();
     protected  final @NotNull Datastore datastore;
@@ -31,12 +32,12 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
     /**
      * Tracks entities that have been modified and need to be saved
      */
-    protected  final Set<T> modifiedValues = new HashSet<>();
+    protected  final Set<T> addedValues = Sets.newConcurrentHashSet();
 
     /**
      * Tracks entities that have been removed and need to be deleted from the database
      */
-    protected final Set<T> removedValues = new HashSet<>();
+    protected final Set<T> removedValues = Sets.newConcurrentHashSet();
 
     {
         this.scheduleSaving(this::saveAction);
@@ -52,10 +53,21 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
     public boolean add(@NotNull T data) {
         final boolean changed = super.add(data);
         if (changed) {
-            modifiedValues.add(data);
+            addedValues.add(data);
             removedValues.remove(data);
         }
         return changed;
+    }
+
+    /**
+     * Adds an entity to the manager without marking it for saving.
+     * Useful for cases where we just want to cache an entity without saving it to the database.
+     *
+     * @param data The entity to add to cache
+     * @return true if the entity was added, false if it was already present
+     */
+    public boolean addToCache(@NotNull T data) {
+        return super.add(data);
     }
 
     /**
@@ -69,7 +81,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
         final boolean changed = super.remove(data);
         if (changed) {
             removedValues.add(data);
-            modifiedValues.remove(data);
+            addedValues.remove(data);
         }
         return changed;
     }
@@ -107,7 +119,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
 
         modified.removeAll(duplicates);
 
-        this.modifiedValues.addAll(modified);
+        this.addedValues.addAll(modified);
 
         return duplicates;
     }
@@ -137,7 +149,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
                 datastore.delete(value);
 
             // Clear tracking sets after successful save
-            modifiedValues.clear();
+            addedValues.clear();
             removedValues.clear();
             return true;
         } catch (Exception e) {
@@ -159,7 +171,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
             this.set(loaded);
 
             // Clear tracking sets after successful load
-            modifiedValues.clear();
+            addedValues.clear();
             removedValues.clear();
             return true;
         } catch (Exception e) {

@@ -12,14 +12,26 @@ import java.util.List;
  * @param <T> The type of data.
  */
 public abstract class DataManager<T> {
-    private final List<T> dataSet = new ArrayList<>();
+    private final List<T> dataSet;
     private final boolean allowDuplicates;
 
     public DataManager() {
         this.allowDuplicates = false;
+        this.dataSet = new ArrayList<>();
     }
 
     public DataManager(boolean allowDuplicates) {
+        this.allowDuplicates = allowDuplicates;
+        this.dataSet = new ArrayList<>();
+    }
+
+    public DataManager(List<T> dataSet) {
+        this.dataSet = dataSet;
+        this.allowDuplicates = false;
+    }
+
+    public DataManager(List<T> dataSet, boolean allowDuplicates) {
+        this.dataSet = dataSet;
         this.allowDuplicates = allowDuplicates;
     }
 
