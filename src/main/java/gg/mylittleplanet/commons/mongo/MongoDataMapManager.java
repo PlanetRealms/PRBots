@@ -71,6 +71,10 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         this.scheduleSaving(this::saveAction);
     }
 
+    public boolean addToCache(@NotNull K key, @NotNull V value) {
+        return super.add(key, value);
+    }
+
     /**
      * Adds or updates an entry and marks it for saving.
      *
