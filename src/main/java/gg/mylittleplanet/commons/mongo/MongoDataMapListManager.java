@@ -234,6 +234,20 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      */
     @Override
     public @Nullable List<V> get(@NotNull K key) {
+        return this.get(key, true);
+    }
+
+
+    /**
+     * Retrieves a list of entities by its key, with an option to cache the result.
+     * If the list does not exist, a new empty list is created using {@link #createNew(Object)}.
+     *
+     * @param key The key to retrieve
+     * @param cache Whether to cache the loaded or created list in memory
+     * @return The list of entities, either loaded or newly created
+     * @see #createNew(Object)
+     */
+    public @Nullable List<V> get(@NotNull K key, boolean cache) {
         // First check if this key has been deleted
         if (deletedKeys.contains(key)) return null;
 
@@ -248,11 +262,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             // If still not found, create a new empty list
             if (values == null) {
                 values = this.createNew(key);
-                if (values != null) {
+                if (values != null && cache) {
                     this.add(key, values);
                     // No need to save an empty list immediately
                 }
-            } else {
+            } else if (cache) {
                 // Add to our in-memory map if loaded from database
                 this.add(key, values);
             }
