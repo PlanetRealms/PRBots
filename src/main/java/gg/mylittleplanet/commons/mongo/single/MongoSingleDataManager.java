@@ -17,6 +17,9 @@ import static gg.mylittleplanet.commons.MLPCommons.INSTANCE;
  */
 @RequiredArgsConstructor
 @Getter
+// FIXME improve this class. Make it more modular, more and better methods.
+//  Something closer to other mongo data managers, just focused on single value modifications and handling.
+//  Also by default the methods should not run async..
 public abstract class MongoSingleDataManager<T extends MongoSingleData> {
     private final @NotNull Logger logger = INSTANCE.getLogger();
     private final @NotNull Datastore datastore;
@@ -28,7 +31,7 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
      *
      * @param dataToSet The entity to set
      */
-    public void set(@Nullable T dataToSet) {
+    public void setAsync(@Nullable T dataToSet) {
         final boolean changed = !Objects.equals(dataToSet, this.data);
         if (changed) {
             INSTANCE.getAsyncRunner().runAsync(() -> {
