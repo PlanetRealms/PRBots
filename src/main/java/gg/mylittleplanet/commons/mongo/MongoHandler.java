@@ -128,6 +128,8 @@ public class MongoHandler {
 
             datastore.getMapper().map(List.copyOf(reflections.getTypesAnnotatedWith(Entity.class)));
         }
+
+        datastore.ensureIndexes();
         return datastore;
     }
 }
