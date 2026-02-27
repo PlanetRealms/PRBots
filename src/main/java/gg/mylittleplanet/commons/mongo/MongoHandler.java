@@ -115,9 +115,10 @@ public class MongoHandler {
                 .storeEmpties(true)
                 .storeNulls(true)
                 .database(databaseName)
-                .applyIndexes(true);
+                .applyIndexes(true)
+                .classLoader(classLoader);
 
-        final Datastore datastore = Morphia.createDatastore(mongoClient, config, classLoader);
+        final Datastore datastore = Morphia.createDatastore(mongoClient, config);
         for (String pkg : packages) {
             final Reflections reflections = new Reflections(
                     new ConfigurationBuilder()

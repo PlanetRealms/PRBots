@@ -21,8 +21,9 @@ dependencies {
     // This fork makes it possible to input a custom class loader, which is used in MLP to load morphia classes.
     // Once this PR gets merged please switch back to the original morphia-core dependency and remove the forked one.
     // https://github.com/MorphiaOrg/morphia/pull/4159
-    //api("com.github.ThomasWega.morphia:morphia-core:2.5_classloader-SNAPSHOT")
-    api("dev.morphia.morphia:morphia-core:2.5.4-SNAPSHOT")
+    //api("com.github.ThomasWega.morphia:morphia-core:2.5_classloader-d0e18df745-1")
+    api("com.github.MorphiaOrg.morphia:morphia-core:pr-4159-classloader-SNAPSHOT")
+ //   api("dev.morphia.morphia:morphia-core:2.5.4-SNAPSHOT")
     implementation("org.jetbrains:annotations:26.0.2")
     implementation("org.reflections:reflections:0.10.2")
     compileOnly("com.google.guava:guava:33.3.1-jre")
