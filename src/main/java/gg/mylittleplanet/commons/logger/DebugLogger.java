@@ -21,13 +21,13 @@ public final class DebugLogger {
 
     public void setSourceLevel(@NotNull DebugSource source, @Nullable DebugLevel level) {
         if (level == null)
-            sourceLevels.remove(source.getId());
+            sourceLevels.remove(source.name());
         else
-            sourceLevels.put(source.getId(), level);
+            sourceLevels.put(source.name(), level);
     }
 
     public boolean isSourceEnabled(@NotNull DebugSource source, @NotNull DebugLevel level) {
-        final DebugLevel effectiveLevel = sourceLevels.getOrDefault(source.getId(), minLevel);
+        final DebugLevel effectiveLevel = sourceLevels.getOrDefault(source.name(), minLevel);
         return level.isEnabled(effectiveLevel);
     }
 
@@ -41,10 +41,10 @@ public final class DebugLogger {
         final String caller = detectCallerSource();
         final String formatted = String.format(
                 "%s/%s:%s:%s",
-                pluginName, level.name(), source.getId(), caller
+                pluginName, level.name(), source.name(), caller
         );
 
-        sink.log(level, source.getId(), formatted + ": " + msg, t);
+        sink.log(level, source.name(), formatted + ": " + msg, t);
     }
 
     /**
