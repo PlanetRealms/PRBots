@@ -43,6 +43,11 @@ public class TimeUtils {
         return finalFormattedTime.isEmpty() ? "0s" : finalFormattedTime;
     }
 
+    /**
+     * Get the timestamp of the start of the next day.
+     * Please note that this uses the local timezone.
+     * @return Timestamp indicating the start of the next day
+     */
     public static long getNextDayStartTimestamp() {
         return LocalDate.now()
                 .plusDays(1)
