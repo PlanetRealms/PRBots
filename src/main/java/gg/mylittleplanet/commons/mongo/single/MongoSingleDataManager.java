@@ -48,6 +48,16 @@ public abstract class MongoSingleDataManager<T extends MongoSingleData> {
         this.dataReference.set(dataToSet);
     }
 
+    /**
+     * Saves the entity from the manager in the current state.
+     * Will not save to database if the current state is null.
+     */
+    public void save() {
+        final T dataToSave = this.dataReference.get();
+        if (dataToSave != null)
+            this.datastore.save(dataToSave);
+    }
+
     public @Nullable T getData() {
         return this.dataReference.get();
     }
