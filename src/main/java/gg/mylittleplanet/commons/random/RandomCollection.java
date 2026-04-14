@@ -44,6 +44,10 @@ public class RandomCollection<E> {
         return this;
     }
 
+    public boolean isEmpty() {
+        return this.map.isEmpty();
+    }
+
 
     /**
      * Returns a randomly selected element based on the weights previously added.
