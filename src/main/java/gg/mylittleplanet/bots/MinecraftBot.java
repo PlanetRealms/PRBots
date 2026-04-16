@@ -20,20 +20,31 @@ import org.jetbrains.annotations.Nullable;
 import java.net.InetSocketAddress;
 import java.time.Instant;
 import java.util.BitSet;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
-@Getter
 @RequiredArgsConstructor
 public class MinecraftBot {
+    @Getter
     private final @NotNull BotConfig config;
+    @Getter
     private @Nullable ClientSession session;
+    @Getter
     private volatile boolean loggedIn;
 
+    private volatile CountDownLatch connectedLatch = new CountDownLatch(1);
+    private volatile CountDownLatch loginLatch = new CountDownLatch(1);
+    private volatile CountDownLatch disconnectLatch = new CountDownLatch(1);
+
     public void connect() {
-        if (this.isConnected()) 
+        if (this.isConnected())
             throw new IllegalStateException("Bot is already connected.");
 
         loggedIn = false;
+        connectedLatch = new CountDownLatch(1);
+        loginLatch = new CountDownLatch(1);
+        disconnectLatch = new CountDownLatch(1);
 
         final MinecraftProtocol protocol = new MinecraftProtocol(config.username());
 
@@ -46,12 +57,14 @@ public class MinecraftBot {
             @Override
             public void connected(ConnectedEvent event) {
                 log.info("Socket connected for bot {}", config.username());
+                connectedLatch.countDown();
             }
 
             @Override
             public void packetReceived(Session session, Packet packet) {
-                if (packet instanceof ClientboundLoginPacket) {
+                if (packet instanceof ClientboundLoginPacket && !loggedIn) {
                     loggedIn = true;
+                    loginLatch.countDown();
                     log.info("Bot {} fully joined the server", config.username());
                 }
             }
@@ -59,9 +72,11 @@ public class MinecraftBot {
             @Override
             public void disconnected(DisconnectedEvent event) {
                 loggedIn = false;
+                disconnectLatch.countDown();
+
                 log.info("Bot {} disconnected: {}", config.username(), event.getReason());
 
-                if (event.getCause() != null) 
+                if (event.getCause() != null)
                     log.error("Disconnect cause", event.getCause());
             }
         });
@@ -70,7 +85,7 @@ public class MinecraftBot {
     }
 
     public void disconnect() {
-        if (session != null) 
+        if (session != null)
             session.disconnect("Manual disconnect");
     }
 
@@ -82,10 +97,52 @@ public class MinecraftBot {
         return this.isConnected() && this.isLoggedIn();
     }
 
-    public void sendChat(@NotNull String message) {
-        if (!this.isConnected()) 
-            throw new IllegalStateException("Bot is not connected.");
+    public void awaitConnected() throws InterruptedException {
+        connectedLatch.await();
+    }
 
+    public boolean awaitConnected(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
+        return connectedLatch.await(timeout, unit);
+    }
+
+    public void awaitLoggedIn() throws InterruptedException {
+        loginLatch.await();
+    }
+
+    public boolean awaitLoggedIn(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
+        return loginLatch.await(timeout, unit);
+    }
+
+    public void awaitReady() throws InterruptedException {
+        awaitConnected();
+        awaitLoggedIn();
+    }
+
+    public boolean awaitReady(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
+        long timeoutNanos = unit.toNanos(timeout);
+        long start = System.nanoTime();
+
+        if (!connectedLatch.await(timeout, unit))
+            return false;
+
+        long elapsed = System.nanoTime() - start;
+        long remaining = timeoutNanos - elapsed;
+
+        if (remaining <= 0)
+            return false;
+
+        return loginLatch.await(remaining, TimeUnit.NANOSECONDS);
+    }
+
+    public void sendChat(@NotNull String message) {
+        if (!this.isReady())
+            throw new IllegalStateException("Bot is not ready.");
+
+        assert session != null;
+
+        if (message.isBlank())
+            throw new IllegalArgumentException("Message cannot be blank.");
+        
         session.send(new ServerboundChatPacket(
                 message,
                 Instant.now().toEpochMilli(),
@@ -97,24 +154,23 @@ public class MinecraftBot {
     }
 
     public void sendCommand(@NotNull String command) {
-        if (!this.isConnected()) 
-            throw new IllegalStateException("Bot is not connected.");
-        
-        if (command.isBlank()) 
+        if (!this.isReady())
+            throw new IllegalStateException("Bot is not ready.");
+
+        assert session != null;
+
+        if (command.isBlank())
             throw new IllegalArgumentException("Command cannot be blank.");
 
         final String normalized = command.startsWith("/") ? command.substring(1) : command;
         session.send(new ServerboundChatCommandPacket(normalized));
     }
 
-    public void waitUntilDisconnected() {
-        while (this.isConnected()) {
-            try {
-                Thread.sleep(100L);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
+    public void waitUntilDisconnected() throws InterruptedException {
+        disconnectLatch.await();
+    }
+
+    public boolean waitUntilDisconnected(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
+        return disconnectLatch.await(timeout, unit);
     }
 }
