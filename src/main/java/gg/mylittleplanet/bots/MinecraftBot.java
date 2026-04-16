@@ -101,7 +101,7 @@ public class MinecraftBot {
         connectedLatch.await();
     }
 
-    public boolean awaitConnected(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
+    public boolean awaitConnected(final long timeout, @NotNull final TimeUnit unit) throws InterruptedException {
         return connectedLatch.await(timeout, unit);
     }
 
@@ -109,24 +109,24 @@ public class MinecraftBot {
         loginLatch.await();
     }
 
-    public boolean awaitLoggedIn(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
+    public boolean awaitLoggedIn(final long timeout, @NotNull final TimeUnit unit) throws InterruptedException {
         return loginLatch.await(timeout, unit);
     }
 
     public void awaitReady() throws InterruptedException {
-        awaitConnected();
-        awaitLoggedIn();
+        this.awaitConnected();
+        this.awaitLoggedIn();
     }
 
-    public boolean awaitReady(long timeout, @NotNull TimeUnit unit) throws InterruptedException {
-        long timeoutNanos = unit.toNanos(timeout);
-        long start = System.nanoTime();
+    public boolean awaitReady(final long timeout, @NotNull final TimeUnit unit) throws InterruptedException {
+        final long timeoutNanos = unit.toNanos(timeout);
+        final long start = System.nanoTime();
 
         if (!connectedLatch.await(timeout, unit))
             return false;
 
-        long elapsed = System.nanoTime() - start;
-        long remaining = timeoutNanos - elapsed;
+        final long elapsed = System.nanoTime() - start;
+        final long remaining = timeoutNanos - elapsed;
 
         if (remaining <= 0)
             return false;
@@ -134,7 +134,7 @@ public class MinecraftBot {
         return loginLatch.await(remaining, TimeUnit.NANOSECONDS);
     }
 
-    public void sendChat(@NotNull String message) {
+    public void sendChat(@NotNull final String message) {
         if (!this.isReady())
             throw new IllegalStateException("Bot is not ready.");
 
@@ -142,7 +142,7 @@ public class MinecraftBot {
 
         if (message.isBlank())
             throw new IllegalArgumentException("Message cannot be blank.");
-        
+
         session.send(new ServerboundChatPacket(
                 message,
                 Instant.now().toEpochMilli(),
@@ -153,7 +153,7 @@ public class MinecraftBot {
         ));
     }
 
-    public void sendCommand(@NotNull String command) {
+    public void sendCommand(@NotNull final String command) {
         if (!this.isReady())
             throw new IllegalStateException("Bot is not ready.");
 
