@@ -1,8 +1,9 @@
 plugins {
-    java
-    application
     `maven-publish`
+    `java-library`
+    application
     id("io.freefair.lombok") version "8.14"
+    id("com.gradleup.shadow") version "9.1.0"
 }
 
 repositories {
@@ -36,6 +37,16 @@ publishing {
             version = version
             from(components["java"])
         }
+    }
+}
+
+tasks {
+    shadowJar {
+        relocate("org.geysermc.mcprotocollib", "gg.mylittleplanet.mcprotocollib")
+    }
+
+    build {
+        dependsOn(shadowJar)
     }
 }
 
