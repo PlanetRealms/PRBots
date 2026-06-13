@@ -1,11 +1,11 @@
-package gg.mylittleplanet.bots;
+package com.planetrealms.bots;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class Main {
     public static void main(String[] args) throws Exception {
-        final MinecraftBot bot = new MinecraftBot("MLP_BOT1");
+        final MinecraftBot bot = new MinecraftBot("PR_BOT1");
 
         bot.connect("10.102.232.20", 25565)
                 .thenRun(() -> bot.sendChat("Hello!"))

@@ -24,7 +24,7 @@ java {
     }
 }
 
-group = "gg.mylittleplanet"
+group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "commons"
 java.sourceCompatibility = JavaVersion.VERSION_21
@@ -42,7 +42,7 @@ publishing {
 
 tasks {
     shadowJar {
-        relocate("org.geysermc.mcprotocollib", "gg.mylittleplanet.mcprotocollib")
+        relocate("org.geysermc.mcprotocollib", "com.planetrealms.mcprotocollib")
     }
 
     build {
@@ -51,5 +51,5 @@ tasks {
 }
 
 application {
-    mainClass.set("gg.mylittleplanet.bots.Main")
+    mainClass.set("com.planetrealms.bots.Main")
 }
