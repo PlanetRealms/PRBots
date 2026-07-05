@@ -16,6 +16,7 @@ repositories {
 dependencies {
     implementation("org.geysermc.mcprotocollib:protocol:1.21.4-SNAPSHOT")
     implementation("org.slf4j:slf4j-simple:2.0.17")
+    implementation("net.kyori:adventure-text-serializer-plain:4.24.0")
 }
 
 java {

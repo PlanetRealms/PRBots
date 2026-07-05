@@ -2,6 +2,7 @@ package com.planetrealms.bots;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.geysermc.mcprotocollib.network.ClientSession;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.event.session.ConnectedEvent;
@@ -19,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.net.InetSocketAddress;
 import java.time.Instant;
 import java.util.BitSet;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Slf4j
@@ -38,6 +40,10 @@ public class MinecraftBot {
 
     public @NotNull String getUsername() {
         return minecraftProtocol.getProfile().getName();
+    }
+
+    public @NotNull UUID getPlayerId() {
+        return minecraftProtocol.getProfile().getId();
     }
 
     /**
@@ -68,7 +74,7 @@ public class MinecraftBot {
                 .create();
 
         final String username = this.getUsername();
-        
+
         session.addListener(new SessionAdapter() {
 
             @Override
@@ -88,7 +94,7 @@ public class MinecraftBot {
             @Override
             public void disconnected(DisconnectedEvent event) {
                 loggedIn = false;
-                log.info("Bot {} disconnected: {}", username, event.getReason());
+                log.info("Bot {} disconnected: {}", username, PlainTextComponentSerializer.plainText().serialize(event.getReason()));
 
                 if (event.getCause() != null)
                     log.error("Disconnect cause", event.getCause());
@@ -122,7 +128,7 @@ public class MinecraftBot {
      */
     public @NotNull CompletableFuture<Void> disconnect(@NotNull final String reason) {
         final CompletableFuture<Void> future = new CompletableFuture<>();
-        
+
         final String username = this.getUsername();
 
         if (!loggedIn || session == null) {
@@ -132,19 +138,17 @@ public class MinecraftBot {
         }
 
         session.addListener(new SessionAdapter() {
+
             @Override
             public void disconnected(DisconnectedEvent event) {
                 loggedIn = false;
-                log.info("Bot {} cleanly disconnected: {}", username, event.getReason());
-
-                if (event.getCause() != null)
-                    log.error("Disconnect cause", event.getCause());
-
+                log.info("Bot {} disconnected: {}", username, PlainTextComponentSerializer.plainText().serialize(event.getReason()));
                 future.complete(null);
             }
         });
 
         session.disconnect(reason);
+
         return future;
     }
 
