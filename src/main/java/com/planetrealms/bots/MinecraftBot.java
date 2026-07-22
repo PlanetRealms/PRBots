@@ -174,7 +174,8 @@ public class MinecraftBot {
                 0L,
                 null,
                 0,
-                new BitSet()
+                new BitSet(),
+                0
         ));
     }
 

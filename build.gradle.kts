@@ -2,8 +2,8 @@ plugins {
     `maven-publish`
     `java-library`
     application
-    id("io.freefair.lombok") version "8.14"
-    id("com.gradleup.shadow") version "9.1.0"
+    id("io.freefair.lombok") version "9.5.0"
+    id("com.gradleup.shadow") version "9.6.0"
 }
 
 repositories {
@@ -13,36 +13,43 @@ repositories {
     }
 }
 
+val javaVersion = 21
+
 dependencies {
-    implementation("org.geysermc.mcprotocollib:protocol:1.21.4-SNAPSHOT")
+    implementation("org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT")
     implementation("org.slf4j:slf4j-simple:2.0.17")
-    implementation("net.kyori:adventure-text-serializer-plain:4.24.0")
+    implementation("net.kyori:adventure-text-serializer-plain:5.2.0")
 }
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(javaVersion))
     }
 }
 
 group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "commons"
-java.sourceCompatibility = JavaVersion.VERSION_21
 
 publishing {
     publications {
-        create<MavenPublication>("maven") {
+        create<MavenPublication>("shadow") {
+            from(components["shadow"])
             groupId = group.toString()
-            artifactId = rootProject.name
-            version = version
-            from(components["java"])
+            // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
+            artifactId = rootProject.name + "-shadow"
+            version = version.toString()
         }
     }
 }
 
 tasks {
+    jar {
+        enabled = false
+    }
+    
     shadowJar {
+        archiveClassifier.set("")
         relocate("org.geysermc.mcprotocollib", "com.planetrealms.mcprotocollib")
     }
 
