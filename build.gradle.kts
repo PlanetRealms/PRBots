@@ -13,7 +13,7 @@ repositories {
     }
 }
 
-val javaVersion = 21
+val javaVersion = 25
 
 dependencies {
     implementation("org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT")
