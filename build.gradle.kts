@@ -49,7 +49,7 @@ tasks {
     }
     
     shadowJar {
-        archiveClassifier.set("")
+        archiveClassifier.set("shadow")
         relocate("org.geysermc.mcprotocollib", "com.planetrealms.mcprotocollib")
     }
 
