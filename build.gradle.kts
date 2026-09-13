@@ -37,7 +37,7 @@ publishing {
             from(components["shadow"])
             groupId = group.toString()
             // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
-            artifactId = rootProject.name + "-shadow"
+            artifactId = rootProject.name + "-all"
             version = version.toString()
         }
     }
@@ -49,7 +49,7 @@ tasks {
     }
     
     shadowJar {
-        archiveClassifier.set("shadow")
+        archiveClassifier.set("all")
         relocate("org.geysermc.mcprotocollib", "com.planetrealms.mcprotocollib")
     }
 
