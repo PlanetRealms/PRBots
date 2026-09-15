@@ -18,7 +18,7 @@ val javaVersion = 25
 dependencies {
     implementation("org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT")
     implementation("org.slf4j:slf4j-simple:2.0.17")
-    implementation("net.kyori:adventure-text-serializer-plain:5.2.0")
+    implementation("net.kyori:adventure-text-serializer-plain:4.26.1")
 }
 
 java {
@@ -37,7 +37,7 @@ publishing {
             from(components["shadow"])
             groupId = group.toString()
             // Doing this to fix my local issue where IDE doesn't resolve it correctly in other projects
-            artifactId = rootProject.name + "-shadow"
+            artifactId = rootProject.name + "-all"
             version = version.toString()
         }
     }
@@ -49,7 +49,7 @@ tasks {
     }
     
     shadowJar {
-        archiveClassifier.set("")
+        archiveClassifier.set("all")
         relocate("org.geysermc.mcprotocollib", "com.planetrealms.mcprotocollib")
     }
 
