@@ -18,7 +18,7 @@ val javaVersion = 25
 dependencies {
     implementation("org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT")
     implementation("org.slf4j:slf4j-simple:2.0.17")
-    implementation("net.kyori:adventure-text-serializer-plain:5.2.0")
+    implementation("net.kyori:adventure-text-serializer-plain:4.26.1")
 }
 
 java {
